@@ -3,12 +3,15 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Enums\SexeUser;
 use App\Enums\UserRole;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Foundation\Auth\User as Authenticatable;
-use Illuminate\Notifications\Notifiable;
+use App\Enums\StatutUser;
 use Illuminate\Support\Str;
+use Illuminate\Notifications\Notifiable;
+use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class User extends Authenticatable
 {
@@ -22,8 +25,15 @@ class User extends Authenticatable
      */
     protected $fillable = [
         'name',
+        'first_name',
+        'last_name',
+        'phone',
+        'sexe',
+        'statut',
         'email',
         'password',
+        'role',
+        'compagnie_id',
     ];
 
     /**
@@ -47,6 +57,8 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'role' => UserRole::class,
+            'sexe' => SexeUser::class,
+            'statut' => StatutUser::class,
         ];
     }
 
@@ -65,5 +77,61 @@ class User extends Authenticatable
     public function compagnie(): BelongsTo
     {
         return $this->belongsTo(Compagnie::class);
+    }
+
+    // Inverses
+    public function ownedCompagnies(): HasMany
+    {
+        return $this->hasMany(Compagnie::class, 'user_id');
+    }
+
+    public function gares(): HasMany
+    {
+        return $this->hasMany(Gare::class);
+    }
+
+    public function classes(): HasMany
+    {
+        return $this->hasMany(Classe::class);
+    }
+
+    public function conforts(): HasMany
+    {
+        return $this->hasMany(Confort::class);
+    }
+
+    public function trajets(): HasMany
+    {
+        return $this->hasMany(Trajet::class);
+    }
+
+    public function voyages(): HasMany
+    {
+        return $this->hasMany(Voyage::class);
+    }
+
+    public function createdVoyageInstances(): HasMany
+    {
+        return $this->hasMany(VoyageInstance::class, 'created_by');
+    }
+
+    public function reservations(): HasMany
+    {
+        return $this->hasMany(Reservation::class);
+    }
+
+    public function tickets(): HasMany
+    {
+        return $this->hasMany(Ticket::class);
+    }
+
+    public function paiements(): HasMany
+    {
+        return $this->hasMany(Paiement::class);
+    }
+
+    public function articles(): HasMany
+    {
+        return $this->hasMany(Article::class, 'author_id');
     }
 }
