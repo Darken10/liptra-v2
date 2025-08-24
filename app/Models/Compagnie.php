@@ -18,7 +18,7 @@ class Compagnie extends Model
         'description',
         'logo_uri',
         'user_id',
-        'statut_id',
+        'statut',
     ];
 
     public function owner(): BelongsTo

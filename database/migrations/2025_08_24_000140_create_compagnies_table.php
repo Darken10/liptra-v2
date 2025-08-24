@@ -1,8 +1,9 @@
 <?php
 
-use Illuminate\Database\Migrations\Migration;
-use Illuminate\Database\Schema\Blueprint;
+use App\Enums\StatutCompagnie;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Database\Migrations\Migration;
 
 return new class extends Migration
 {
@@ -17,7 +18,7 @@ return new class extends Migration
             $table->string('logo_uri')->nullable();
 
             $table->foreignId('user_id')->nullable()->constrained('users')->nullOnDelete();
-            $table->foreignId('statut_id')->constrained('statuts'); // noActionOnDelete par défaut
+            $table->enum('statut', array_column(StatutCompagnie::cases(), 'value'))->default(StatutCompagnie::Actif->value);
 
             $table->timestamps();
         });

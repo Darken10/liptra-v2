@@ -6,6 +6,7 @@ use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
+use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 
@@ -21,13 +22,16 @@ class CompagniesTable
                     ->searchable(),
                 TextColumn::make('slogant')
                     ->searchable(),
-                TextColumn::make('logo_uri')
-                    ->searchable(),
-                TextColumn::make('user_id')
-                    ->numeric()
+                ImageColumn::make('logo_uri')
+                    ->label('Logo')
+                    ->disk('public')
+                    ->visibility('public')
+                    ->square(),
+                TextColumn::make('owner.name')
+                    ->label('Créé par')
                     ->sortable(),
-                TextColumn::make('statut_id')
-                    ->numeric()
+                TextColumn::make('statut')
+                    ->badge()
                     ->sortable(),
                 TextColumn::make('created_at')
                     ->dateTime()
@@ -52,3 +56,4 @@ class CompagniesTable
             ]);
     }
 }
+
