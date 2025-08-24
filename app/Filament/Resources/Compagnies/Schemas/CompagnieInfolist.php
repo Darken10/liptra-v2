@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Compagnies\Schemas;
 use Filament\Infolists\Components\ImageEntry;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Schema;
+use Illuminate\Support\Facades\Storage;
 
 class CompagnieInfolist
 {
@@ -17,8 +18,7 @@ class CompagnieInfolist
                 TextEntry::make('slogant'),
                 ImageEntry::make('logo_uri')
                     ->label('Logo')
-                    ->disk('public')
-                    ->visibility('public')
+                    ->getStateUsing(fn ($record) => $record->logo_uri ? Storage::disk('public')->url($record->logo_uri) : null)
                     ->square(),
                 TextEntry::make('owner.name')
                     ->label('Créé par'),

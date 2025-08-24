@@ -9,6 +9,7 @@ use Filament\Actions\ViewAction;
 use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Illuminate\Support\Facades\Storage;
 
 class CompagniesTable
 {
@@ -24,8 +25,7 @@ class CompagniesTable
                     ->searchable(),
                 ImageColumn::make('logo_uri')
                     ->label('Logo')
-                    ->disk('public')
-                    ->visibility('public')
+                    ->getStateUsing(fn ($record) => $record->logo_uri ? Storage::disk('public')->url($record->logo_uri) : null)
                     ->square(),
                 TextColumn::make('owner.name')
                     ->label('Créé par')
