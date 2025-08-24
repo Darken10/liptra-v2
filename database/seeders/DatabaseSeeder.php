@@ -18,28 +18,47 @@ class DatabaseSeeder extends Seeder
     {
         // User::factory(10)->create();
 
-        User::factory()->create([
-            'role' => UserRole::SuperAdmin->value,
-            'statut' => StatutUser::Active->value,
-            'first_name' => 'Darken',
-            'last_name' => 'Darken',
-            'name' => 'Darken Darken',
-            'email' => 'darken@darken.com',
-            'password' => 'password',
-            'phone' => '1234567890',
-            'sexe' => SexeUser::Homme->value,
+        User::updateOrCreate(
+            ['email' => 'darken@darken.com'],
+            [
+                'role' => UserRole::SuperAdmin->value,
+                'statut' => StatutUser::Active->value,
+                'first_name' => 'Darken',
+                'last_name' => 'Darken',
+                'name' => 'Darken Darken',
+                'password' => 'password',
+                'phone' => '1234567890',
+                'sexe' => SexeUser::Homme->value,
+            ]
+        );
+
+        User::updateOrCreate(
+            ['email' => 'darken@admin.com'],
+            [
+                'role' => UserRole::AdminCompagnie->value,
+                'statut' => StatutUser::Active->value,
+                'first_name' => 'Darken',
+                'last_name' => 'Darken',
+                'name' => 'Darken Darken',
+                'password' => 'password',
+                'phone' => '1234567890',
+                'sexe' => SexeUser::Homme->value,
+            ]
+        );
+
+        // Données de référence
+        $this->call([
+            ConfortsSeeder::class,
+            ClassesSeeder::class,
         ]);
 
-        User::factory()->create([
-            'role' => UserRole::AdminCompagnie->value,
-            'statut' => StatutUser::Active->value,
-            'first_name' => 'Darken',
-            'last_name' => 'Darken',
-            'name' => 'Darken Darken',
-            'email' => 'darken@admin.com',
-            'password' => 'password',
-            'phone' => '1234567890',
-            'sexe' => SexeUser::Homme->value,
+        // Burkina Faso geo + gares
+        $this->call([
+            PaysBurkinaSeeder::class,
+            RegionBurkinaSeeder::class,
+            StatutsSeeder::class,
+            VillesBurkinaSeeder::class,
+            GaresBurkinaSeeder::class,
         ]);
     }
 }

@@ -24,7 +24,7 @@ class Voyage extends Model
         'classe_id',
         'depart_id',
         'arrive_id',
-        'statut_id',
+        'status',
         'nb_pace',
     ];
 
@@ -63,10 +63,7 @@ class Voyage extends Model
         return $this->belongsTo(Gare::class, 'arrive_id');
     }
 
-    public function statut(): BelongsTo
-    {
-        return $this->belongsTo(Statut::class);
-    }
+    // Champ status (string) remplace l'ancienne FK statut_id
 
     public function instances(): HasMany
     {

@@ -16,7 +16,7 @@ class Gare extends Model
         'lng',
         'lat',
         'ville_id',
-        'statut_id',
+        'status',
         'user_id',
         'compagnie_id',
     ];
@@ -26,10 +26,7 @@ class Gare extends Model
         return $this->belongsTo(Ville::class);
     }
 
-    public function statut(): BelongsTo
-    {
-        return $this->belongsTo(Statut::class);
-    }
+    // Champ status (string) remplace l'ancienne FK statut_id
 
     public function user(): BelongsTo
     {

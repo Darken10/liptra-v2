@@ -23,7 +23,7 @@ return new class extends Migration
             $table->foreignId('classe_id')->default(1)->constrained('classes')->restrictOnDelete();
             $table->foreignId('depart_id')->nullable()->constrained('gares')->cascadeOnDelete();
             $table->foreignId('arrive_id')->nullable()->constrained('gares')->cascadeOnDelete();
-            $table->foreignId('statut_id')->default(1)->constrained('statuts');
+            $table->string('status')->default('Actif');
             $table->integer('nb_pace')->default(0);
 
             $table->timestamps();
@@ -35,3 +35,4 @@ return new class extends Migration
         Schema::dropIfExists('voyages');
     }
 };
+

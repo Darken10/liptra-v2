@@ -14,7 +14,7 @@ return new class extends Migration
             $table->decimal('lng', 10, 7)->nullable();
             $table->decimal('lat', 10, 7)->nullable();
             $table->foreignId('ville_id')->constrained('villes')->restrictOnDelete();
-            $table->foreignId('statut_id')->constrained('statuts')->restrictOnDelete();
+            $table->string('status')->default('Actif');
             $table->foreignId('user_id')->constrained('users')->restrictOnDelete();
             $table->foreignId('compagnie_id')->nullable()->constrained('compagnies')->nullOnDelete();
             $table->timestamps();
