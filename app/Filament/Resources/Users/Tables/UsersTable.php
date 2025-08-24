@@ -17,12 +17,33 @@ class UsersTable
             ->columns([
                 TextColumn::make('name')
                     ->searchable(),
+                TextColumn::make('first_name')
+                    ->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('last_name')
+                    ->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('phone')
+                    ->searchable()
+                    ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('email')
                     ->label('Email address')
                     ->searchable(),
                 TextColumn::make('email_verified_at')
                     ->dateTime()
                     ->sortable(),
+                TextColumn::make('role')
+                    ->badge()
+                    ->color('primary')
+                    ->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('sexe')
+                    ->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('statut')
+                    ->badge()
+                    ->color('success')
+                    ->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('compagnie.name')
+                    ->label('Compagnie')
+                    ->sortable()
+                    ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('created_at')
                     ->dateTime()
                     ->sortable()
@@ -46,3 +67,4 @@ class UsersTable
             ]);
     }
 }
+
