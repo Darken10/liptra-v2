@@ -11,7 +11,12 @@ use Illuminate\Support\Facades\DB;
 
 class GenerateVoyageInstances extends Command
 {
-    protected $signature = 'voyages:generate-instances {--days=7 : Nombre de jours à planifier à l\'avance}';
+    protected $signature = 'voyages:generate-instances 
+        {--days=7 : Nombre de jours à planifier à l\'avance}
+        {--all : Inclure tous les voyages}
+        {--ids=* : Limiter à une liste d\'IDs de voyages}
+        {--ignore-periodicity : Ignorer le filtre de périodicité (générer même si non quotidien et sans days)}
+    ';
 
     protected $description = 'Génère les instances pour les voyages périodiques (quotidiens ou par jours de semaine)';
 
@@ -23,20 +28,37 @@ class GenerateVoyageInstances extends Command
 
         $period = CarbonPeriod::create($start, $end);
 
-        // Récupérer les voyages périodiques
-        $voyages = Voyage::query()
-            ->where(function ($q) {
+        // Construire la requête de base
+        $voyagesQ = Voyage::query();
+
+        $ids = (array) $this->option('ids');
+        if (! empty($ids)) {
+            $voyagesQ->whereIn('id', $ids);
+        }
+
+        $all = (bool) $this->option('all');
+        $ignorePeriodicity = (bool) $this->option('ignore-periodicity');
+
+        if (! $all && ! $ignorePeriodicity && empty($ids)) {
+            // Filtrer par périodicité seulement si on ne force pas
+            $voyagesQ->where(function ($q) {
                 $q->where('is_quotidient', true)
                   ->orWhereNotNull('days');
-            })
-            ->get();
+            });
+        }
+
+        $voyages = $voyagesQ->get();
 
         $created = 0;
+        $considered = 0;
 
         foreach ($voyages as $voyage) {
+            $considered++;
             foreach ($period as $date) {
                 // Filtrage selon la périodicité
-                if ($voyage->is_quotidient) {
+                if ($ignorePeriodicity || $all || ! empty($ids)) {
+                    // pas de filtre jour
+                } elseif ($voyage->is_quotidient) {
                     // tous les jours
                 } else {
                     $days = (array) ($voyage->days ?? []);
@@ -94,6 +116,7 @@ class GenerateVoyageInstances extends Command
             }
         }
 
+        $this->info("Voyages concernés: {$considered}");
         $this->info("Instances créées: {$created}");
         return self::SUCCESS;
     }

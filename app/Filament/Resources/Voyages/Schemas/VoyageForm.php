@@ -31,8 +31,14 @@ class VoyageForm
                     ->required(),
                 Toggle::make('is_quotidient')
                     ->label('Périodique quotidien')
-                    ->default(false)
-                    ->reactive(),
+                    ->default(true)
+                    ->reactive()
+                    ->afterStateUpdated(function ($state, callable $set) {
+                        if ((bool) $state === true) {
+                            // Si on passe en quotidien, on nettoie les jours personnalisés
+                            $set('days', []);
+                        }
+                    }),
                 CheckboxList::make('days')
                     ->label('Jours de la semaine')
                     ->options([
@@ -81,7 +87,24 @@ class VoyageForm
                             : [];
                     })
                     ->live()
-                    ->afterStateUpdated(fn (callable $set) => $set('depart_id', null))
+                    ->afterStateUpdated(function ($state, callable $set, callable $get) {
+                        // Réinitialiser la gare puis sélectionner par défaut la première disponible
+                        $set('depart_id', null);
+                        $villeId = $get('ville_depart_id');
+                        $compagnieId = $get('compagnie_id') ?? Auth::user()?->compagnie_id;
+                        if ($villeId) {
+                            $id = Gare::query()
+                                ->when($villeId, fn ($q) => $q->where('ville_id', $villeId))
+                                ->when($compagnieId, fn ($q) => $q->where(function ($q) use ($compagnieId) {
+                                    $q->whereNull('compagnie_id')->orWhere('compagnie_id', $compagnieId);
+                                }))
+                                ->orderBy('name')
+                                ->value('id');
+                            if ($id) {
+                                $set('depart_id', $id);
+                            }
+                        }
+                    })
                     ->dehydrated(false),
                 Select::make('depart_id')
                     ->label('Gare de départ')
@@ -90,7 +113,11 @@ class VoyageForm
                         $compagnieId = $get('compagnie_id') ?? Auth::user()?->compagnie_id;
                         $q = Gare::query();
                         if ($villeId) $q->where('ville_id', $villeId);
-                        if ($compagnieId) $q->where('compagnie_id', $compagnieId);
+                        if ($compagnieId) {
+                            $q->where(function ($q) use ($compagnieId) {
+                                $q->whereNull('compagnie_id')->orWhere('compagnie_id', $compagnieId);
+                            });
+                        }
                         return $q->orderBy('name')->pluck('name', 'id');
                     })
                     ->required()
@@ -132,7 +159,24 @@ class VoyageForm
                             : [];
                     })
                     ->live()
-                    ->afterStateUpdated(fn (callable $set) => $set('arrive_id', null))
+                    ->afterStateUpdated(function ($state, callable $set, callable $get) {
+                        // Réinitialiser la gare puis sélectionner par défaut la première disponible
+                        $set('arrive_id', null);
+                        $villeId = $get('ville_arrive_id');
+                        $compagnieId = $get('compagnie_id') ?? Auth::user()?->compagnie_id;
+                        if ($villeId) {
+                            $id = Gare::query()
+                                ->when($villeId, fn ($q) => $q->where('ville_id', $villeId))
+                                ->when($compagnieId, fn ($q) => $q->where(function ($q) use ($compagnieId) {
+                                    $q->whereNull('compagnie_id')->orWhere('compagnie_id', $compagnieId);
+                                }))
+                                ->orderBy('name')
+                                ->value('id');
+                            if ($id) {
+                                $set('arrive_id', $id);
+                            }
+                        }
+                    })
                     ->dehydrated(false),
                 Select::make('arrive_id')
                     ->label('Gare d\'arrivée')
@@ -141,7 +185,11 @@ class VoyageForm
                         $compagnieId = $get('compagnie_id') ?? Auth::user()?->compagnie_id;
                         $q = Gare::query();
                         if ($villeId) $q->where('ville_id', $villeId);
-                        if ($compagnieId) $q->where('compagnie_id', $compagnieId);
+                        if ($compagnieId) {
+                            $q->where(function ($q) use ($compagnieId) {
+                                $q->whereNull('compagnie_id')->orWhere('compagnie_id', $compagnieId);
+                            });
+                        }
                         return $q->orderBy('name')->pluck('name', 'id');
                     })
                     ->required()
@@ -180,7 +228,41 @@ class VoyageForm
                         return $user && $user->role === UserRole::SuperAdmin;
                     })
                     ->required(fn () => Auth::user()?->role === UserRole::SuperAdmin)
-                    ->live(),
+                    ->live()
+                    ->afterStateUpdated(function ($state, callable $set, callable $get) {
+                        // Si la compagnie change, les gares filtrées changent aussi.
+                        // Réinitialiser puis auto-sélectionner la première gare dispo par ville.
+                        $set('depart_id', null);
+                        $set('arrive_id', null);
+
+                        $villeDepartId = $get('ville_depart_id');
+                        if ($villeDepartId) {
+                            $id = Gare::query()
+                                ->where('ville_id', $villeDepartId)
+                                ->when($state, fn ($q) => $q->where(function ($q) use ($state) {
+                                    $q->whereNull('compagnie_id')->orWhere('compagnie_id', $state);
+                                }))
+                                ->orderBy('name')
+                                ->value('id');
+                            if ($id) {
+                                $set('depart_id', $id);
+                            }
+                        }
+
+                        $villeArriveId = $get('ville_arrive_id');
+                        if ($villeArriveId) {
+                            $id = Gare::query()
+                                ->where('ville_id', $villeArriveId)
+                                ->when($state, fn ($q) => $q->where(function ($q) use ($state) {
+                                    $q->whereNull('compagnie_id')->orWhere('compagnie_id', $state);
+                                }))
+                                ->orderBy('name')
+                                ->value('id');
+                            if ($id) {
+                                $set('arrive_id', $id);
+                            }
+                        }
+                    }),
                 Hidden::make('compagnie_id')
                     ->default(function () {
                         $user = Auth::user();

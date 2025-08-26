@@ -22,14 +22,27 @@ class ListVoyages extends ListRecords
                 ->icon('heroicon-o-play')
                 ->requiresConfirmation()
                 ->action(function () {
-                    Artisan::call('voyages:generate-instances', [
+                    $exit = Artisan::call('voyages:generate-instances', [
                         '--days' => 7,
+                        '--all' => true,
+                        '--ignore-periodicity' => true,
                     ]);
+                    $output = trim(Artisan::output());
+                    $count = 0;
+                    if (preg_match('/Instances\s+créées:\s*(\d+)/u', $output, $m)) {
+                        $count = (int) ($m[1] ?? 0);
+                    }
 
-                    Notification::make()
+                    $note = Notification::make()
                         ->title('Génération terminée')
-                        ->success()
-                        ->send();
+                        ->body("Instances créées: {$count}")
+                        ->success();
+
+                    if ($count === 0) {
+                        $note = $note->warning();
+                    }
+
+                    $note->send();
                 }),
         ];
     }
