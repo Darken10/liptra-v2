@@ -3,10 +3,10 @@
 namespace App\Models;
 
 use App\Enums\StatutCare;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class Care extends Model
 {
@@ -19,6 +19,7 @@ class Care extends Model
         'etat',
         'image_uri',
         'compagnie_id',
+        'numero',
     ];
 
     protected $casts = [

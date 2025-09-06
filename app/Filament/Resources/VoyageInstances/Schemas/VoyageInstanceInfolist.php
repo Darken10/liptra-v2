@@ -30,6 +30,7 @@ class VoyageInstanceInfolist
                     ->dateTime(),
                 TextEntry::make('updated_at')
                     ->dateTime(),
+                TextEntry::make('numero'),
             ]);
     }
 }
